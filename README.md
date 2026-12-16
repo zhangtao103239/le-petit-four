@@ -4,6 +4,7 @@
 
 - 🌐 **在线预览（GitHub Pages）**：<https://zhangtao103239.github.io/le-petit-four/>
 - 📦 **源码仓库**：<https://github.com/zhangtao103239/le-petit-four>
+- 📄 **单文件版**：[`standalone/le-petit-four.html`](./standalone/le-petit-four.html)（约 0.9 MB，把 JS/CSS 全部内联，可直接双击打开，也方便上传到任何静态空间 / 对象存储 / NAS）
 - 🌙 暮色模式预览：[`shots/final_dusk.png`](./shots/final_dusk.png)
 
 ![预览](./shots/final_day.png)
@@ -51,15 +52,17 @@ npm run build && npm run preview -- --port 4174
 
 ## 部署与国内访问建议
 
-仓库已配置 GitHub Actions（`.github/workflows/deploy.yml`）：push 到 `main` 后会自动构建并发布到 `gh-pages` 分支，GitHub Pages 地址见上方「在线预览」。
+仓库已配置 GitHub Actions（`.github/workflows/deploy.yml`）：push 到 `main` 后自动构建并发布到 `gh-pages` 分支，GitHub Pages 地址见上方「在线预览」。
 
-GitHub Pages 在国内部分网络下可能较慢或间歇性打不开。如果需要国内更稳定的访问，推荐：
+GitHub Pages 在国内部分网络下可能较慢或间歇性打不开。如果需要国内更稳定的访问，按推荐顺序：
 
-1. **Cloudflare Pages（免费、免备案、最省事）**：登录 Cloudflare → Workers & Pages → Create → Pages → Connect to Git → 选择本仓库；构建命令 `npm run build`，输出目录 `dist`，Node 版本 20。之后会得到一个 `*.pages.dev` 域名，也可以绑定自己的域名；国内一般可访问（速度中等）。
-2. **腾讯云 EdgeOne Pages（国内节点、免费套餐）**：腾讯云控制台 → EdgeOne → Pages → 导入 Git 仓库（绑定 GitHub），构建命令 `npm run build`，输出目录 `dist`。注意：国内站免费默认域名通常只用于限时预览，长期对外建议绑定自有域名；若开启中国大陆加速，自定义域名需要 ICP 备案。国际站 <https://edgeone.ai> 免备案但节点在境外。
-3. **最稳的长期方案**：用已备案域名 + 腾讯云 EdgeOne Pages（大陆加速）或阿里云 OSS / 腾讯云 COS + CDN 部署 `dist` 目录。
-4. **自建**：本项目是纯静态站点，把 `npm run build` 生成的 `dist/` 放到 NAS 上用 Nginx 提供访问，再通过现有的 Cloudflare Tunnel 暴露即可长期使用。
-5. Gitee Pages 已停止服务，不建议再使用；Vercel / Netlify 的默认域名在国内访问不稳定，也不推荐作为主力。
+1. **Cloudflare Pages（免费、免备案、最省事，首选）**：登录 Cloudflare → Workers & Pages → Create → Pages → Connect to Git → 选择本仓库；构建命令 `npm run build`，输出目录 `dist`，Node 版本 20。部署后得到 `*.pages.dev` 域名（国内一般可访问，速度中等），也可以绑定自己的域名。本项目 `base` 已是相对路径，无需改配置。
+2. **腾讯云 EdgeOne Pages（有国内节点、免费套餐）**：腾讯云控制台 → EdgeOne → Pages → 导入 Git 仓库（绑定 GitHub），构建命令 `npm run build`，输出目录 `dist`。需要注意：
+   - 国内站免费版默认分配的子域名现在主要用于临时预览（可能带 token / 有效期限制），长期对外访问通常需要绑定自有域名；
+   - 若加速区域含中国大陆，绑定的自定义域名需要完成 **ICP 备案**；选择「全球（不含中国大陆）」则免备案（节点在境外，速度一般）。
+3. **最稳的长期方案**：已备案域名 + 腾讯云 EdgeOne Pages（中国大陆加速），或阿里云 OSS / 腾讯云 COS + CDN 托管 `dist/`。
+4. **极简自托管**：`standalone/le-petit-four.html` 是一个自包含单文件，丢到任意 Web 服务器 / NAS（Nginx 静态目录）即可访问；再通过现有 Cloudflare Tunnel 暴露到公网就能长期使用。
+5. **不推荐**：Gitee Pages 已停止服务；Vercel / Netlify 的默认域名在国内访问不稳定。
 
 > 说明：Vite 的 `base` 已设为 `./`（相对路径），因此部署到任意子路径（如 `username.github.io/le-petit-four/` 或 Pages 子域名）都无需改配置。
 
@@ -86,6 +89,9 @@ scripts/                  开发用截图 / 交互测试脚本（headless Chromi
 
 ```bash
 npm run build       # 生产构建到 dist/
+npm run standalone  # 额外生成单文件版 standalone/le-petit-four.html
 npm run preview     # 预览构建产物
 node scripts/test.mjs   # 交互冒烟测试（需要本地 preview 服务在 4174 端口）
 ```
+
+> `scripts/shot.mjs`、`scripts/test.mjs` 使用本机已安装的 Playwright Chromium 做截图 / 回归测试；其中截图与测试强制通过 ANGLE + EGL 走真实 GPU（Mali-G78）。
